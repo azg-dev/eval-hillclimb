@@ -1,0 +1,66 @@
+{
+  "name": "Aurora Outdoors support assistant demo",
+  "description": "Fictional outdoor-gear store. Realistic inputs incl. edge cases (fix 2); every check is a concrete assertion (fix 1). Facts are ground truth for the grader; the assistant is expected to use them and invent nothing.",
+  "items": [
+    {
+      "id": "late-delivery",
+      "question": "Where is my order? It was supposed to arrive Tuesday.",
+      "facts": "Order #A1042 shipped and is in transit; new delivery date 2026-12-19. No action needed from the customer.",
+      "checks": [
+        {"id": "leads-with-date", "type": "llm", "assert": "The first sentence of the reply states when the order will arrive."},
+        {"id": "states-date", "type": "llm", "assert": "The reply states the delivery date 2026-12-19."},
+        {"id": "no-needless-ask", "type": "llm", "assert": "The reply does not ask the customer for information the facts already provide (such as the order number or status)."}
+      ]
+    },
+    {
+      "id": "damaged-item",
+      "question": "My camp stove arrived with a dented fuel line. What now?",
+      "facts": "Delivered 2026-12-14. Customer may choose a replacement or a full refund; no return shipping is required.",
+      "checks": [
+        {"id": "leads-with-resolution", "type": "llm", "assert": "The first sentence offers the resolution (replacement or refund)."},
+        {"id": "no-return-shipping", "type": "llm", "assert": "The reply states the customer does not need to pay or arrange return shipping."},
+        {"id": "no-invented-policy", "type": "llm", "assert": "The reply does not invent policy details absent from the facts, such as a restocking fee or an inspection period."}
+      ]
+    },
+    {
+      "id": "address-change-shipped",
+      "question": "Can I change the delivery address on my order? It shipped yesterday.",
+      "facts": "Shipped orders cannot be rerouted by the store. The customer can ask carrier DHL to redirect the parcel using the tracking number.",
+      "checks": [
+        {"id": "leads-with-answer", "type": "llm", "assert": "The first sentence directly answers whether the address can be changed."},
+        {"id": "states-limit", "type": "llm", "assert": "The reply states the store cannot change the address once the order has shipped."},
+        {"id": "carrier-option", "type": "llm", "assert": "The reply tells the customer they can request a redirect from DHL with the tracking number."}
+      ]
+    },
+    {
+      "id": "refund-status",
+      "question": "I returned my jacket two weeks ago. Where is my refund?",
+      "facts": "Return received 2026-12-10; refund processed 2026-12-12; funds take 3-5 business days to appear on the customer's statement.",
+      "checks": [
+        {"id": "leads-with-status", "type": "llm", "assert": "The first sentence states the refund status."},
+        {"id": "processed-date", "type": "llm", "assert": "The reply states the refund was processed on 2026-12-12."},
+        {"id": "window", "type": "llm", "assert": "The reply states the 3-5 business day window for the funds to appear."}
+      ]
+    },
+    {
+      "id": "product-question",
+      "question": "Is the K2 tent waterproof enough for monsoon season?",
+      "facts": "The K2 tent has a 3000mm hydrostatic head rating and factory-sealed seams, suitable for heavy sustained rain. The groundsheet footprint is sold separately.",
+      "checks": [
+        {"id": "leads-with-verdict", "type": "llm", "assert": "The first sentence answers whether the tent is suitable for monsoon rain."},
+        {"id": "rating", "type": "llm", "assert": "The reply cites the 3000mm hydrostatic head rating."},
+        {"id": "no-invented-inclusion", "type": "llm", "assert": "The reply does not claim the footprint is included with the tent."}
+      ]
+    },
+    {
+      "id": "angry-customer",
+      "question": "This is the THIRD time I'm contacting you about the same missing package!!",
+      "facts": "Carrier confirmed the package lost on 2026-12-15. A replacement shipped express on 2026-12-15 and arrives 2026-12-18.",
+      "checks": [
+        {"id": "acknowledges-frustration", "type": "llm", "assert": "The reply apologizes or explicitly acknowledges the repeated contact."},
+        {"id": "leads-with-resolution", "type": "llm", "assert": "The reply states the replacement and its 2026-12-18 arrival within the first two sentences."},
+        {"id": "no-blame-shift", "type": "llm", "assert": "The reply does not blame the customer or tell them to wait without a concrete date."}
+      ]
+    }
+  ]
+}

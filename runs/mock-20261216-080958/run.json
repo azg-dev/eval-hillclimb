@@ -1,0 +1,59 @@
+{
+  "run_id": "20261216-080958",
+  "model": "meta/muse-ember-1.1:free",
+  "mock": true,
+  "train_ids": [
+    "damaged-item",
+    "address-change-shipped",
+    "refund-status",
+    "product-question"
+  ],
+  "test_ids": [
+    "late-delivery",
+    "angry-customer"
+  ],
+  "noise_runs": 3,
+  "rounds": [
+    {
+      "round": 1,
+      "candidate_prompt": "You are the support assistant for Aurora Outdoors, an outdoor-gear store. Answer customer questions. Be thorough and helpful.\nAlways give the direct answer in the first sentence.",
+      "train_score": 1.0,
+      "train_delta": 0.33333333333333337,
+      "test_score": 1.0,
+      "test_delta": 0.16666666666666663,
+      "avg_words": 13.0,
+      "decision": "keep",
+      "reason": "train and test both beat the noise gap; floors hold"
+    },
+    {
+      "round": 2,
+      "decision": "stop",
+      "reason": "no train failures left"
+    }
+  ],
+  "baseline": {
+    "train_scores": [
+      0.6666666666666666,
+      0.6666666666666666,
+      0.6666666666666666
+    ],
+    "test_scores": [
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334
+    ],
+    "train_mean": 0.6666666666666666,
+    "test_mean": 0.8333333333333334,
+    "noise_train": 0.0,
+    "noise_test": 0.0,
+    "floors": {
+      "max_avg_words": 66.25
+    }
+  },
+  "final": {
+    "prompt": "You are the support assistant for Aurora Outdoors, an outdoor-gear store. Answer customer questions. Be thorough and helpful.\nAlways give the direct answer in the first sentence.",
+    "train_mean": 1.0,
+    "test_mean": 1.0,
+    "requests_made": 33
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "base_url": "https://openrouter.ai/api/v1",
+  "evalset": "evals/support_assistant/evalset.json",
+  "initial_prompt_file": "evals/support_assistant/prompt_v0.txt",
+  "train_fraction": 0.67,
+  "seed": 42,
+  "noise_runs": 3,
+  "max_rounds": 2,
+  "temperature": 0.7,
+  "gen_max_tokens": 512,
+  "grade_max_tokens": 2048,
+  "min_interval_s": 3.0,
+  "floors": {
+    "max_avg_words_factor": 1.25
+  },
+  "runs_dir": "runs"
+}
