@@ -19,13 +19,13 @@ _MOCK_DIRECT_REPLY = (
     "next.")
 
 
-def _mock_reply(system_prompt):
+def mock_reply_for(system_prompt):
     if "first sentence" in system_prompt.lower():
         return _MOCK_DIRECT_REPLY
     return _MOCK_VAGUE_REPLY
 
 
-def _mock_grade(entries):
+def mock_grade_for(entries):
     items = []
     for e in entries:
         results = []
@@ -40,44 +40,17 @@ def _mock_grade(entries):
     return json.dumps({"items": items})
 
 
-def generate_reply(client, system_prompt, question, max_tokens, temperature,
-                   mock_reply=None):
-    messages = [
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": question},
-    ]
-    return client.chat(messages, max_tokens=max_tokens, temperature=temperature,
-                       mock_response=mock_reply)
+def score_split(items, replies, grade_raw):
+    """Score a split from collected replies and the raw grader response.
 
-
-def run_split(client, system_prompt, items, gen_max_tokens, grade_max_tokens,
-              temperature, mock_gen=None, mock_grade=None):
-    """One full pass over a split. Returns (score, detail, stats)."""
-    entries, replies = [], {}
-    if client.mock and mock_gen is None:
-        mock_gen = _mock_reply(system_prompt)
-    for item in items:
-        reply = generate_reply(client, system_prompt, item["question"],
-                               gen_max_tokens, temperature, mock_reply=mock_gen)
-        replies[item["id"]] = reply
-        entries.append({"item": item, "reply": reply})
-
-    graded = {}
-    llm_entries = [e for e in entries
-                   if any(c["type"] == "llm" for c in e["item"]["checks"])]
-    if llm_entries:
-        if client.mock and mock_grade is None:
-            mock_grade = _mock_grade(llm_entries)
-        prompt = build_batch_grade_prompt(llm_entries)
-        raw = client.chat([{"role": "user", "content": prompt}],
-                          max_tokens=grade_max_tokens, temperature=0.0,
-                          mock_response=mock_grade)
-        graded = parse_batch_grade_response(raw)
-
+    Returns (score, detail, stats); detail maps item id to reply, per-check
+    booleans and word count.
+    """
+    graded = parse_batch_grade_response(grade_raw) if grade_raw else {}
     passed = total = 0
     detail = {}
-    for e in entries:
-        item, reply = e["item"], e["reply"]
+    for item in items:
+        reply = replies[item["id"]]
         item_results = {}
         for check in item["checks"]:
             if check["type"] == "llm":
@@ -94,6 +67,12 @@ def run_split(client, system_prompt, items, gen_max_tokens, grade_max_tokens,
              if detail else 0.0,
              "checks_passed": passed, "checks_total": total}
     return score, detail, stats
+
+
+def grade_prompt_for(items, replies):
+    entries = [{"item": i, "reply": replies[i["id"]]} for i in items
+               if any(c["type"] == "llm" for c in i["checks"])]
+    return build_batch_grade_prompt(entries), entries
 
 
 def failures_from(detail, items):

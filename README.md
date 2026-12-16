@@ -49,10 +49,16 @@ rules above.
 ## Free-tier budget
 
 OpenRouter free models are capped per day (50 requests/day on a zero-credit
-account; check yours at `GET /api/v1/key` under `free_model_daily_requests`).
-The demo is sized to fit: grading is batched to one call per split per run, so
-a full demo run (3 noise runs + 2 rounds) costs ~33 requests. The client paces
-requests (`min_interval_s`) and honours `Retry-After` on 429s.
+account, shared across every key on the account; check yours at `GET /api/v1/key`
+under `free_model_daily_requests`; resets midnight UTC). The demo is sized to
+fit: grading is batched to one call per split per run, so a full demo run
+(3 noise runs + 2 rounds) costs ~33 requests. The client paces requests
+(`min_interval_s`) and honours `Retry-After` on 429s.
+
+Ember 1.1 quirk: reasoning is mandatory and cannot be disabled. Without a cap
+the model can spend the entire `max_tokens` budget on reasoning and return
+empty content, so every request sets `reasoning: {"effort": "low"}`
+(`reasoning_effort` in config) and generation gets a larger token budget.
 
 ## Configuration
 

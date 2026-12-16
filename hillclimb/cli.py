@@ -1,4 +1,10 @@
-"""CLI: python -m hillclimb run --config config.demo.json [--mock] [--key-file PATH]"""
+"""CLI: python -m hillclimb run --config config.demo.json [--mock] [--key-file PATH]
+
+Chunked runs (shared machines, tight budgets):
+    python -m hillclimb run --config config.demo.json \
+        --state-file run.state.json --deadline-s 90
+Re-run the same command until it prints the summary; state resumes.
+"""
 import argparse
 import json
 import os
@@ -17,7 +23,15 @@ def main(argv=None):
                             "(default: OPENROUTER_API_KEY env var)")
     p_run.add_argument("--mock", action="store_true",
                        help="offline plumbing test; no API calls")
+    p_run.add_argument("--state-file", default=None,
+                       help="checkpoint file for resumable runs")
+    p_run.add_argument("--deadline-s", type=float, default=None,
+                       help="stop launching new API calls after this many seconds "
+                            "and checkpoint (requires --state-file)")
     args = parser.parse_args(argv)
+
+    if args.deadline_s and not args.state_file:
+        parser.error("--deadline-s requires --state-file")
 
     with open(args.config, "r", encoding="utf-8") as fh:
         config = json.load(fh)
@@ -32,11 +46,17 @@ def main(argv=None):
         if not api_key:
             parser.error("no API key: set OPENROUTER_API_KEY or pass --key-file")
 
-    log, out_dir = run(config, api_key, mock=args.mock)
+    log, out_dir, done = run(config, api_key, mock=args.mock,
+                             state_path=args.state_file,
+                             deadline_s=args.deadline_s)
+    if not done:
+        print(f"checkpointed at {args.state_file}; run dir will be {out_dir}")
+        print("re-run the same command to resume")
+        return 0
     b = log["baseline"]
     print(f"run dir: {out_dir}")
-    print(f"baseline train {b['train_mean']:.3f} (noise ±{b['noise_train']:.3f})  "
-          f"test {b['test_mean']:.3f} (noise ±{b['noise_test']:.3f})")
+    print(f"baseline train {b['train_mean']:.3f} (noise +/-{b['noise_train']:.3f})  "
+          f"test {b['test_mean']:.3f} (noise +/-{b['noise_test']:.3f})")
     for r in log["rounds"]:
         print(f"round {r['round']}: {r['decision']} - {r['reason']}")
     f = log["final"]

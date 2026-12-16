@@ -27,8 +27,14 @@ class OpenRouterClient:
         if wait > 0:
             time.sleep(wait)
 
-    def chat(self, messages, max_tokens=1024, temperature=0.0, mock_response=None):
-        """One chat completion; returns the assistant content string."""
+    def chat(self, messages, max_tokens=1024, temperature=0.0, mock_response=None,
+             reasoning_effort="low"):
+        """One chat completion; returns the assistant content string.
+
+        Ember 1.1 has mandatory reasoning; without a cap it can spend the whole
+        max_tokens budget thinking and return empty content. effort="low" keeps
+        room for the actual answer.
+        """
         if self.mock:
             self.requests_made += 1
             return mock_response if mock_response is not None else ""
@@ -40,6 +46,8 @@ class OpenRouterClient:
             "max_tokens": max_tokens,
             "temperature": temperature,
         }
+        if reasoning_effort:
+            body["reasoning"] = {"effort": reasoning_effort}
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
