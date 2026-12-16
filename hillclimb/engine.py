@@ -73,12 +73,18 @@ class Engine:
         phase, split, item_id = unit["phase"], unit["split"], unit["item"]
         prompt = self.state["candidate"] if phase.startswith("r") else self.state["prompt"]
         item = {i["id"]: i for i in self.state["items"]}[item_id]
+        user_msg = item["question"]
+        if item.get("facts"):
+            # The assistant gets the same ground-truth context the grader uses,
+            # like a real support bot with order data. Without it, fact checks
+            # (dates, policies) would be unpassable.
+            user_msg += "\n\n[Order context - rely on this, do not ask for it]\n" + item["facts"]
         mock_resp = None
         if self.client.mock:
             mock_resp = mock_reply_for(prompt)
         reply = self.client.chat(
             [{"role": "system", "content": prompt},
-             {"role": "user", "content": item["question"]}],
+             {"role": "user", "content": user_msg}],
             max_tokens=self.cfg["gen_max_tokens"],
             temperature=self.cfg["temperature"], mock_response=mock_resp,
             reasoning_effort=self.cfg.get("reasoning_effort", "low"))

@@ -14,7 +14,7 @@ fix maps to code here:
 | # | Fix | Where |
 |---|-----|-------|
 | 1 | Concrete checks, not "thorough and helpful" | `evals/*/evalset.json` per-input `assert` strings, graded strictly by `hillclimb/checks.py` |
-| 2 | Real inputs, incl. edge cases | the demo eval set's ground-truth `facts` (shipped-order address change, repeat-contact angry customer, ...) |
+| 2 | Real inputs, incl. edge cases | the demo eval set's ground-truth `facts` (shipped-order address change, repeat-contact angry customer, ...), shown to the assistant as order context and to the grader as truth |
 | 3 | Measure the noise | `noise_runs` baseline repeats per split; a change counts only if it beats the low-high gap (`hillclimb/climb.py`) |
 | 4 | Train/test split | `split_train_test` (seeded); the prompt editor only ever sees train failures; a candidate is kept only if BOTH train and test beat the noise gap |
 | 5 | One goal, floors on the rest | climbing quality while `floors.max_avg_words_factor` caps reply bloat; a breach undoes the change |
